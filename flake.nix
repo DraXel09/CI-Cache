@@ -29,5 +29,6 @@
         heronite = heronite.packages.${system}.heronite;
         heronite-minimal = heronite.packages.${system}.heronite-minimal;
       });
+      checks = forAllSystems (system: self.packages.${system});
     };
 }
