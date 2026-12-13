@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      # Commit to check out when called from update.yml. That workflow may
+      # have just pushed a new flake.lock, which is not the SHA that
+      # triggered the run, so the caller passes the new HEAD explicitly.
+      # Empty (direct push/PR/manual runs) = default checkout behaviour.
+      ref:
+        description: "Git ref/SHA to build"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and push to Cachix (draxel)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Setup Cachix
+        uses: cachix/cachix-action@v16
+        with:
+          name: draxel
+          authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
+
+      # Builds every attribute under packages.x86_64-linux automatically,
+      # so new packages added to flake.nix need no workflow changes.
+      # --skip-cached reuses anything already in the draxel cache.
+      - name: Build all packages
+        run: nix run nixpkgs#nix-fast-build -- --skip-cached --no-nom
