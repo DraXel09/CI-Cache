@@ -18,6 +18,8 @@ Paquetes actuales:
 - **Atributo**: heronite heronite-minimal
 - **Origen**: github:RafaelGoulartB/Heronite
 
+</details>
+
 ## Consumir la caché `draxel`
 
 Con [Cachix](https://cachix.org) instalado, una sola vez:
