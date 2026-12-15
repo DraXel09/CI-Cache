@@ -4,14 +4,9 @@ on:
   push:
     branches:
       - main
-  pull_request:
   workflow_dispatch:
   workflow_call:
     inputs:
-      # Commit to check out when called from update.yml. That workflow may
-      # have just pushed a new flake.lock, which is not the SHA that
-      # triggered the run, so the caller passes the new HEAD explicitly.
-      # Empty (direct push/PR/manual runs) = default checkout behaviour.
       ref:
         description: "Git ref/SHA to build"
         required: false
@@ -21,30 +16,56 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     name: Build and push to Cachix (draxel)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref || github.sha }}
 
-      - name: Install Nix
-        uses: cachix/install-nix-action@v31
-        with:
-          extra_nix_config: |
-            experimental-features = nix-command flakes
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
 
-      - name: Setup Cachix
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v23
+        with:
+          extra-conf: |
+            max-jobs = 1
+            cores = 0
+
+      # skipPush: true usa draxel solo para descargar caché existente y evita
+      # subir dependencias temporales de compilación durante el build.
+      - name: Setup Cachix (pull only)
         uses: cachix/cachix-action@v16
         with:
           name: draxel
-          authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
+          skipPush: true
 
-      # Builds every attribute under packages.x86_64-linux automatically,
-      # so new packages added to flake.nix need no workflow changes.
-      # --skip-cached reuses anything already in the draxel cache.
-      - name: Build all packages
-        run: nix run nixpkgs#nix-fast-build -- --skip-cached --no-nom
+      # Evalúa todos los paquetes, omite los que ya existen en cache.nixos.org o draxel,
+      # y compila los faltantes de uno en uno (por max-jobs = 1).
+      - name: Build uncached packages
+        run: |
+          mkdir -p results
+          nix run nixpkgs#nix-fast-build -- --skip-cached --no-nom --result ./results/out
+
+      # Sube únicamente los paquetes recién compilados y su runtime closure.
+      - name: Push built outputs to Cachix
+        env:
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          outputs=(./results/out*)
+          if [ ${#outputs[@]} -eq 0 ]; then
+            echo "Todos los paquetes ya estaban cacheados. Nada que subir."
+            exit 0
+          fi
+          cachix push draxel $(readlink -f "${outputs[@]}")
