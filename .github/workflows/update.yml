@@ -28,10 +28,7 @@ jobs:
           ref: main
 
       - name: Install Nix
-        uses: cachix/install-nix-action@v31
-        with:
-          extra_nix_config: |
-            experimental-features = nix-command flakes
+        uses: DeterminateSystems/nix-installer-action@v23
 
       - name: Update flake.lock
         id: flake-update
