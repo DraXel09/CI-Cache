@@ -23,7 +23,7 @@ concurrency:
 jobs:
   build:
     name: Build and push to Cachix (draxel)
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
       - name: Checkout
@@ -32,7 +32,12 @@ jobs:
           ref: ${{ inputs.ref || github.sha }}
 
       - name: Free disk space
-        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+        run: |
+          sudo rm -rf /usr/share/dotnet &
+          sudo rm -rf /usr/local/lib/android &
+          sudo rm -rf /opt/ghc &
+          sudo rm -rf /opt/hostedtoolcache/CodeQL &
+          wait
 
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@v23
@@ -41,31 +46,23 @@ jobs:
             max-jobs = 1
             cores = 0
 
-      # skipPush: true usa draxel solo para descargar caché existente y evita
-      # subir dependencias temporales de compilación durante el build.
+      # Configura draxel para lectura e instala el binario de cachix,
+      # pero desactiva el daemon automático para no subir dependencias de build.
       - name: Setup Cachix (pull only)
         uses: cachix/cachix-action@v16
         with:
           name: draxel
           skipPush: true
 
-      # Evalúa todos los paquetes, omite los que ya existen en cache.nixos.org o draxel,
-      # y compila los faltantes de uno en uno (por max-jobs = 1).
-      - name: Build uncached packages
-        run: |
-          mkdir -p results
-          nix run nixpkgs#nix-fast-build -- --skip-cached --no-nom --result ./results/out
-
-      # Sube únicamente los paquetes recién compilados y su runtime closure.
-      - name: Push built outputs to Cachix
+      # Evalúa el flake, omite lo ya cacheado, compila de uno en uno (-j 1)
+      # y sube únicamente el resultado final de cada paquete a draxel.
+      - name: Build and push uncached packages
         env:
           CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
         run: |
-          set -euo pipefail
-          shopt -s nullglob
-          outputs=(./results/out*)
-          if [ ${#outputs[@]} -eq 0 ]; then
-            echo "Todos los paquetes ya estaban cacheados. Nada que subir."
-            exit 0
-          fi
-          cachix push draxel $(readlink -f "${outputs[@]}")
+          nix run nixpkgs#nix-fast-build -- \
+            --skip-cached \
+            --no-nom \
+            --no-link \
+            -j 1 \
+            --cachix-cache draxel
