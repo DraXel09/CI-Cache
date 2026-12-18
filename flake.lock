@@ -79,11 +79,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1797484488,
-        "narHash": "sha256-2cQK217GCF5GPVp5yLjhy7y5McH32Z0UixVDw+4cW00=",
+        "lastModified": 1797571432,
+        "narHash": "sha256-7tiqLxgLIBpNfYsomiG/BI9SdgZI3gd+xPUL2anIxMY=",
         "owner": "RafaelGoulartB",
         "repo": "Heronite",
-        "rev": "e29f174a2aa877595595a22abc489f0638bf3160",
+        "rev": "baf3a28af422682f89d20ffe671f16d1e110119e",
         "type": "github"
       },
       "original": {
@@ -177,11 +177,11 @@
     },
     "nixpkgs_3": {
       "locked": {
-        "lastModified": 1797333387,
-        "narHash": "sha256-9v7b6pvlx1WyNgmmyRbquy/NZUev21epOQBK3x6jFUM=",
+        "lastModified": 1797460341,
+        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "0e38b80e89954d74990f056730ca713b6d95cdd6",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
         "type": "github"
       },
       "original": {
