@@ -79,11 +79,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1797571432,
-        "narHash": "sha256-7tiqLxgLIBpNfYsomiG/BI9SdgZI3gd+xPUL2anIxMY=",
+        "lastModified": 1797661792,
+        "narHash": "sha256-J0rJvnaFS9jHKCaiVaLCZDJUyvL+FKtOQYUaoGpdcac=",
         "owner": "RafaelGoulartB",
         "repo": "Heronite",
-        "rev": "baf3a28af422682f89d20ffe671f16d1e110119e",
+        "rev": "183a0c47c8e850920e89e5f6c47484ad9b8fc625",
         "type": "github"
       },
       "original": {
