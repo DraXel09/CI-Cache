@@ -12,11 +12,11 @@ listados en sus `inputs`.
 Paquetes actuales:
 
 <details>
-<summary><strong>heronite</strong> - Lanzador de juegos rápido y atractivo para Windows y Linux, desarrollado en Rust</summary>
+<summary><strong>heronite</strong> - Next-generation, Vulkan-powered graphics layer for Linux gaming</summary>
 
-- **Homepage**: https://github.com/RafaelGoulartB/Heronite
-- **Atributo**: heronite heronite-minimal
-- **Origen**: github:RafaelGoulartB/Heronite
+- **Homepage**: 'https://github.com/eugeniosegala/MAKO'
+- **Atributo**: 'mako-render'
+- **Origen**: 'github:Daaboulex/mako-nix'
 
 </details>
 
@@ -51,8 +51,8 @@ Luego instalá cualquier paquete como de costumbre (con la referencia a este
 flake que corresponda):
 
 ```bash
-nix run .#heronite
-nix build .#heronite-minimal
+nix run .#mi-paquete
+nix build .#mi-paquete
 ```
 
 > Si un binario no está en la caché, Nix lo compila localmente; cuando CI lo

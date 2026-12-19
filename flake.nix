@@ -11,7 +11,6 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     # External packages
-    heronite.url = "github:RafaelGoulartB/Heronite";
     mako-nix.url = "github:Daaboulex/mako-nix";
   };
 
@@ -19,7 +18,6 @@
    {
       self,
       nixpkgs,
-      heronite,
       mako-nix,
       ...
     }:
@@ -29,8 +27,6 @@
     in
     {
       packages = forAllSystems (system: {
-        # Heronite
-        heronite = heronite.packages.${system}.heronite;
         # Mako
         mako-renderer = mako-nix.packages.${system}.mako-renderer;
       });
