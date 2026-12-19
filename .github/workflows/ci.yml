@@ -44,7 +44,6 @@ jobs:
         with:
           extra-conf: |
             max-jobs = 1
-            cores = 0
 
       # Configura draxel para lectura e instala el binario de cachix,
       # pero desactiva el daemon automático para no subir dependencias de build.
@@ -63,6 +62,5 @@ jobs:
           nix run nixpkgs#nix-fast-build -- \
             --skip-cached \
             --no-nom \
-            --no-link \
             -j 1 \
             --cachix-cache draxel
