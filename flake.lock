@@ -82,11 +82,11 @@
         "std": "std"
       },
       "locked": {
-        "lastModified": 1798047416,
-        "narHash": "sha256-wou9/sarvjiimZuMq9Y5qNzl8JFuqSOCohjH8eUlme0=",
+        "lastModified": 1798210724,
+        "narHash": "sha256-b7kGd8InJ4HpmEFQgmrs0R/J2dmvE8Vn8c9ITK3OnH0=",
         "owner": "Daaboulex",
         "repo": "mako-nix",
-        "rev": "d759d343f5f7a55893934da70282d3daea689891",
+        "rev": "c36f7857095893f99f684b97f61de9e931465d87",
         "type": "github"
       },
       "original": {
